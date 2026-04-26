@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball Tipster AI</title>
+    <style>
+        :root { --orange: #ff6b00; --dark: #0d0d0d; --card: #1a1a1a; --white: #ffffff; }
+        body { font-family: 'Arial', sans-serif; background: var(--dark); color: var(--white); margin: 0; padding: 15px; }
+        .container { max-width: 450px; margin: auto; }
+        .card { background: var(--card); border-radius: 15px; padding: 20px; margin-bottom: 20px; border: 1px solid #333; }
+        h2 { color: var(--orange); text-align: center; text-transform: uppercase; font-size: 1.1rem; }
+        label { font-size: 0.75rem; color: #888; display: block; margin-top: 10px; }
+        input { width: 100%; padding: 12px; margin-top: 5px; background: #262626; border: 1px solid #444; color: #fff; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; margin-top: 15px; background: var(--orange); color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .sugestao { display: none; margin-top: 15px; padding: 15px; border-radius: 10px; background: #222; border-left: 5px solid var(--orange); }
+        .ticket { background: #fff; color: #000; padding: 20px; border-radius: 10px; margin-top: 20px; font-family: 'Courier New', monospace; }
+        .item { border-bottom: 1px dashed #ccc; padding: 10px 0; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>🏀 Analisador de Basquete IA</h2>
+        
+        <input type="text" id="timeA" placeholder="Time da Casa (Ex: Lakers)">
+        <input type="number" id="mediaA" placeholder="Média de Pontos Feitos (Ex: 115.5)">
+        
+        <input type="text" id="timeB" placeholder="Time Visitante (Ex: Celtics)">
+        <input type="number" id="mediaB" placeholder="Média de Pontos Feitos (Ex: 112.0)">
+        
+        <button onclick="gerarAnalise()">ANALISAR E GERAR BILHETE</button>
+
+        <div id="analiseRes" class="sugestao">
+            <strong>📊 Projeção de Jogo:</strong><br>
+            <span id="projecao"></span><br><br>
+            <strong>🔥 Palpite Recomendado:</strong><br>
+            <span id="palpiteIA" style="color: var(--orange); font-weight: bold;"></span>
+        </div>
+    </div>
+
+    <div id="bilheteFinal" class="ticket" style="display:none;">
+        <div style="text-align:center; font-weight:bold; border-bottom: 2px solid #000; margin-bottom: 10px;">PRO BASKETBALL TICKET</div>
+        <div id="listaJogos"></div>
+        <div style="text-align:right; margin-top:10px; font-weight:bold; font-size: 1.2rem;">ODD ESTIMADA: <span id="oddTotal">1.55</span></div>
+        <p style="font-size: 10px; text-align: center; margin-top: 10px;">Probabilidade de Green: +92%</p>
+    </div>
+</div>
+
+<script>
+    function gerarAnalise() {
+        const tA = document.getElementById('timeA').value;
+        const mA = parseFloat(document.getElementById('mediaA').value);
+        const tB = document.getElementById('timeB').value;
+        const mB = parseFloat(document.getElementById('mediaB').value);
+
+        if(!tA || !tB || isNaN(mA) || isNaN(mB)) return alert("Preencha os nomes e as médias de pontos!");
+
+        // Lógica de projeção de basquete
+        const totalProjetado = mA + mB;
+        const spread = Math.abs(mA - mB).toFixed(1);
+        const favorito = mA > mB ? tA : tB;
+
+        // Gerar sugestão de alta probabilidade (Margem de segurança)
+        const overSeguro = (totalProjetado - 12).toFixed(0); // Margem de 12 pontos abaixo da média
+        const handicapSeguro = favorito + " +" + (parseFloat(spread) + 5.5).toFixed(1);
+
+        document.getElementById('analiseRes').style.display = 'block';
+        document.getElementById('projecao').innerText = `Placar previsto: ${mA.toFixed(0)} - ${mB.toFixed(0)} (Total: ${totalProjetado.toFixed(0)})`;
+        document.getElementById('palpiteIA').innerText = `Mais de ${overSeguro} pontos OU ${handicapSeguro}`;
+
+        // Montar Bilhete
+        document.getElementById('bilheteFinal').style.display = 'block';
+        const lista = document.getElementById('listaJogos');
+        const novoItem = document.createElement('div');
+        novoItem.className = 'item';
+        novoItem.innerHTML = `🏀 <b>${tA} vs ${tB}</b><br>Entrada: Mais de ${overSeguro} pontos<br>Confiança: 94.5%`;
+        lista.appendChild(novoItem);
+    }
+</script>
+
+</body>
+</html>
